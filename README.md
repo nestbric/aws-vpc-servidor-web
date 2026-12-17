@@ -44,33 +44,33 @@ Las subredes privadas pueden iniciar conexiones hacia Internet, pero no reciben 
 ### 1. Crear la red base
 Con el asistente **VPC y más**: CIDR `10.0.0.0/16`, una zona de disponibilidad, una subred pública, una privada y un NAT Gateway.
 
-![Creación correcta de la VPC](img/01-vpc.png)
+![Creación correcta de la VPC](01-vpc.png)
 
 ### 2. Añadir dos subredes
 `Public Subnet 2` (`10.0.2.0/24`) y `Private Subnet 2` (`10.0.3.0/24`) dentro de la misma VPC.
 
-![Las cuatro subredes](img/02-subredes.png)
+![Las cuatro subredes](02-subredes.png)
 
 ### 3. Asociar las rutas
 Cada subred nueva se asocia a la tabla pública o privada.
 
-![Mapa de recursos con las asociaciones](img/03-rutas.png)
+![Mapa de recursos con las asociaciones](03-rutas.png)
 
 ### 4. Crear el grupo de seguridad
 `Web Security Group`, con una única regla de entrada: HTTP (puerto 80) desde `0.0.0.0/0`. No se abre SSH.
 
-![Regla de entrada HTTP](img/04-grupo-seguridad.png)
+![Regla de entrada HTTP](04-grupo-seguridad.png)
 
 ### 5. Lanzar el servidor web
 Instancia `t3.micro` con Amazon Linux 2, en `Public Subnet 1`, con IP pública y el grupo de seguridad anterior. Un script de arranque (*user data*) instala Apache y PHP, despliega la aplicación de ejemplo del curso y arranca el servicio.
 
-![Instancia en ejecución](img/05-ec2.png)
+![Instancia en ejecución](05-ec2.png)
 
 ## Comprobación
 
 La instancia superó las 3/3 comprobaciones de estado y la web respondió por HTTP, mostrando su identificador y su zona de disponibilidad.
 
-![Página servida por la instancia](img/06-web.png)
+![Página servida por la instancia](06-web.png)
 
 ## Qué aprendí
 

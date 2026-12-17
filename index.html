@@ -94,22 +94,22 @@ footer{padding:2.5rem 0 3.5rem;border-top:1px solid var(--line);color:var(--mute
 <h2>Pasos para replicarlo</h2>
 <h3>1. Crear la red base</h3>
 <p>Con el asistente <strong>VPC y más</strong>: CIDR <code>10.0.0.0/16</code>, una zona de disponibilidad, una subred pública, una privada y un NAT Gateway.</p>
-<a href="img/01-vpc.png"><img class="shot" src="img/01-vpc.png" alt="Creación correcta de la VPC"></a>
+<a href="01-vpc.png"><img class="shot" src="01-vpc.png" alt="Creación correcta de la VPC"></a>
 <h3>2. Añadir dos subredes</h3>
 <p><code>Public Subnet 2</code> (<code>10.0.2.0/24</code>) y <code>Private Subnet 2</code> (<code>10.0.3.0/24</code>) dentro de la misma VPC.</p>
-<a href="img/02-subredes.png"><img class="shot" src="img/02-subredes.png" alt="Las cuatro subredes"></a>
+<a href="02-subredes.png"><img class="shot" src="02-subredes.png" alt="Las cuatro subredes"></a>
 <h3>3. Asociar las rutas</h3>
 <p>Cada subred nueva se asocia a la tabla pública o privada.</p>
-<a href="img/03-rutas.png"><img class="shot" src="img/03-rutas.png" alt="Mapa de recursos con las asociaciones"></a>
+<a href="03-rutas.png"><img class="shot" src="03-rutas.png" alt="Mapa de recursos con las asociaciones"></a>
 <h3>4. Crear el grupo de seguridad</h3>
 <p><code>Web Security Group</code>, con una única regla de entrada: HTTP (puerto 80) desde <code>0.0.0.0/0</code>. No se abre SSH.</p>
-<a href="img/04-grupo-seguridad.png"><img class="shot" src="img/04-grupo-seguridad.png" alt="Regla de entrada HTTP"></a>
+<a href="04-grupo-seguridad.png"><img class="shot" src="04-grupo-seguridad.png" alt="Regla de entrada HTTP"></a>
 <h3>5. Lanzar el servidor web</h3>
 <p>Instancia <code>t3.micro</code> con Amazon Linux 2, en <code>Public Subnet 1</code>, con IP pública y el grupo de seguridad anterior. Un script de arranque (<em>user data</em>) instala Apache y PHP, despliega la aplicación de ejemplo del curso y arranca el servicio.</p>
-<a href="img/05-ec2.png"><img class="shot" src="img/05-ec2.png" alt="Instancia en ejecución"></a>
+<a href="05-ec2.png"><img class="shot" src="05-ec2.png" alt="Instancia en ejecución"></a>
 <h2>Comprobación</h2>
 <p>La instancia superó las 3/3 comprobaciones de estado y la web respondió por HTTP, mostrando su identificador y su zona de disponibilidad.</p>
-<a href="img/06-web.png"><img class="shot" src="img/06-web.png" alt="Página servida por la instancia"></a>
+<a href="06-web.png"><img class="shot" src="06-web.png" alt="Página servida por la instancia"></a>
 <h2>Qué aprendí</h2>
 <ul class="plain"><li>Una subred es pública o privada según su tabla de rutas, no según su nombre.</li><li><strong>Poner dos subredes no garantiza dos zonas de disponibilidad.</strong> Las nuevas se crearon "sin preferencia" y las cuatro quedaron en <code>us-west-2a</code>. Para alta disponibilidad hay que elegir la zona de forma explícita, por ejemplo <code>us-west-2b</code>.</li></ul>
 <h2>Mejoras pendientes</h2>
