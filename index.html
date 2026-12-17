@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPC con servidor web en EC2 · Néstor Briceño Estepa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F5F9; --card:#FFFFFF; --ink:#16203A; --muted:#4B5673;
+  --line:#CBD3E3; --accent:#0B7A6B; --accent-ink:#FFFFFF;
+  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1424; --card:#161E33; --ink:#E8ECF7; --muted:#A3AECB;
+    --line:#2C3756; --accent:#3FC9B3; --accent-ink:#06201C;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65}
+a{color:var(--accent)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:700;margin-bottom:1.5rem}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0 0 1rem;max-width:42rem}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+
+/* Hero */
+header.hero{padding:4rem 0 3.5rem}
+.hero-grid{display:flex;align-items:center;gap:2.5rem}
+.hero-grid .txt{flex:1}
+.avatar{width:11rem;height:11rem;border-radius:50%;object-fit:cover;border:4px solid var(--card);box-shadow:0 0 0 2px var(--line);flex:none}
+.hero .lead{font-size:1.25rem;color:var(--muted);margin:1.25rem 0 2rem;max-width:36rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-block;padding:.7rem 1.25rem;border-radius:.5rem;font-weight:600;text-decoration:none;border:2px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{color:var(--accent);background:transparent}
+
+/* Trayectoria */
+.path{list-style:none;margin:0;padding:0;display:grid;gap:1.5rem;grid-template-columns:repeat(4,1fr);position:relative}
+.path::before{content:"";position:absolute;left:0;right:0;top:.55rem;height:2px;background:var(--line)}
+.path li{position:relative;padding-top:2rem}
+.path li::before{content:"";position:absolute;top:0;left:0;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+.path li.next::before{background:var(--accent)}
+.path p{font-size:.97rem;color:var(--muted);margin:.35rem 0 0}
+.when{font-size:.9rem;color:var(--accent);font-weight:600}
+
+/* Proyectos y formación */
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.5rem}
+.card p{color:var(--muted);font-size:.98rem}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;padding:.15rem .6rem;border:1px solid var(--line);border-radius:2rem;color:var(--muted);margin-bottom:.75rem}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.5rem;margin-bottom:1rem}
+ul.plain{margin:0;padding-left:1.2rem}
+ul.plain li{margin-bottom:.4rem}
+
+footer{padding:2.5rem 0 3.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+
+@media (max-width:760px){
+  header.hero{padding:2.5rem 0 2.5rem}
+  .hero-grid{flex-direction:column-reverse;align-items:flex-start;gap:1.5rem}
+  .avatar{width:8rem;height:8rem}
+  .path{grid-template-columns:1fr;gap:1.75rem;padding-left:2rem}
+  .path::before{left:.5rem;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .path li{padding-top:0}
+  .path li::before{left:-2rem;top:.3rem}
+}
+</style>
+<style>main{padding-top:2.5rem;padding-bottom:3rem}h1{font-size:2.2rem;margin-bottom:1rem}h2{margin-top:2.5rem}h3{margin:1.5rem 0 .5rem}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}td,th{border:1px solid var(--line);padding:.5rem .75rem;text-align:left}.diag{text-align:center;font-size:.95rem}.box{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.6rem 1rem}.vpc{border:2px solid var(--accent);border-radius:.75rem;padding:1rem}.vpc .grid{margin-top:1rem;grid-template-columns:1fr 1fr}</style>
+</head>
+<body>
+<main class="wrap">
+<p><a href="https://nestbric.github.io/github.com-new/">← Volver al portfolio</a></p>
+<h1>VPC en AWS con un servidor web en EC2</h1>
+<p>Laboratorio guiado realizado durante mi formación en <strong>AWS re/Start</strong>. La documentación está redactada con mis palabras y recoge lo que construí, cómo lo comprobé y qué mejoraría.</p>
+<p><strong>Servicios:</strong> Amazon VPC, Amazon EC2, Internet Gateway, NAT Gateway, tablas de rutas y grupos de seguridad. <strong>Región:</strong> Oregón (us-west-2).</p>
+<h2>Arquitectura</h2>
+<div class="diag" role="img" aria-label="Arquitectura: Internet entra por el Internet Gateway a la VPC; el servidor web está en Public Subnet 1; las subredes privadas salen por el NAT Gateway">
+<div class="box">Usuario en Internet</div><div class="arrow">↓ HTTP 80</div><div class="box">Internet Gateway</div><div class="arrow">↓</div>
+<div class="vpc"><strong>Lab VPC · 10.0.0.0/16 · us-west-2a</strong>
+<div class="grid"><div class="box">Public Subnet 1 · 10.0.0.0/24<br>EC2 Web Server 1<br>NAT Gateway</div><div class="box">Public Subnet 2 · 10.0.2.0/24</div>
+<div class="box">Private Subnet 1 · 10.0.1.0/24<br>salida por NAT Gateway</div><div class="box">Private Subnet 2 · 10.0.3.0/24<br>salida por NAT Gateway</div></div></div></div>
+<h2>Diseño de la red</h2>
+<div class="scroll"><table><tr><th>Subred</th><th>CIDR</th><th>Tabla de rutas</th><th>Salida a Internet</th></tr><tr><td>Public Subnet 1</td><td>10.0.0.0/24</td><td>Public Route Table</td><td>Internet Gateway</td></tr><tr><td>Public Subnet 2</td><td>10.0.2.0/24</td><td>Public Route Table</td><td>Internet Gateway</td></tr><tr><td>Private Subnet 1</td><td>10.0.1.0/24</td><td>Private Route Table</td><td>NAT Gateway</td></tr><tr><td>Private Subnet 2</td><td>10.0.3.0/24</td><td>Private Route Table</td><td>NAT Gateway</td></tr></table></div>
+<p>Las subredes privadas pueden iniciar conexiones hacia Internet, pero no reciben conexiones iniciadas desde fuera.</p>
+<h2>Pasos para replicarlo</h2>
+<h3>1. Crear la red base</h3>
+<p>Con el asistente <strong>VPC y más</strong>: CIDR <code>10.0.0.0/16</code>, una zona de disponibilidad, una subred pública, una privada y un NAT Gateway.</p>
+<a href="img/01-vpc.png"><img class="shot" src="img/01-vpc.png" alt="Creación correcta de la VPC"></a>
+<h3>2. Añadir dos subredes</h3>
+<p><code>Public Subnet 2</code> (<code>10.0.2.0/24</code>) y <code>Private Subnet 2</code> (<code>10.0.3.0/24</code>) dentro de la misma VPC.</p>
+<a href="img/02-subredes.png"><img class="shot" src="img/02-subredes.png" alt="Las cuatro subredes"></a>
+<h3>3. Asociar las rutas</h3>
+<p>Cada subred nueva se asocia a la tabla pública o privada.</p>
+<a href="img/03-rutas.png"><img class="shot" src="img/03-rutas.png" alt="Mapa de recursos con las asociaciones"></a>
+<h3>4. Crear el grupo de seguridad</h3>
+<p><code>Web Security Group</code>, con una única regla de entrada: HTTP (puerto 80) desde <code>0.0.0.0/0</code>. No se abre SSH.</p>
+<a href="img/04-grupo-seguridad.png"><img class="shot" src="img/04-grupo-seguridad.png" alt="Regla de entrada HTTP"></a>
+<h3>5. Lanzar el servidor web</h3>
+<p>Instancia <code>t3.micro</code> con Amazon Linux 2, en <code>Public Subnet 1</code>, con IP pública y el grupo de seguridad anterior. Un script de arranque (<em>user data</em>) instala Apache y PHP, despliega la aplicación de ejemplo del curso y arranca el servicio.</p>
+<a href="img/05-ec2.png"><img class="shot" src="img/05-ec2.png" alt="Instancia en ejecución"></a>
+<h2>Comprobación</h2>
+<p>La instancia superó las 3/3 comprobaciones de estado y la web respondió por HTTP, mostrando su identificador y su zona de disponibilidad.</p>
+<a href="img/06-web.png"><img class="shot" src="img/06-web.png" alt="Página servida por la instancia"></a>
+<h2>Qué aprendí</h2>
+<ul class="plain"><li>Una subred es pública o privada según su tabla de rutas, no según su nombre.</li><li><strong>Poner dos subredes no garantiza dos zonas de disponibilidad.</strong> Las nuevas se crearon "sin preferencia" y las cuatro quedaron en <code>us-west-2a</code>. Para alta disponibilidad hay que elegir la zona de forma explícita, por ejemplo <code>us-west-2b</code>.</li></ul>
+<h2>Mejoras pendientes</h2>
+<ul class="plain"><li>Repartir las subredes en dos zonas, con un NAT Gateway en cada una.</li><li>Añadir un balanceador de carga y Auto Scaling.</li><li>Servir la web por HTTPS.</li><li>Usar Amazon Linux 2023, ya que el soporte de Amazon Linux 2 terminó en 2026.</li><li>Definir la infraestructura con CloudFormation.</li></ul>
+</main>
+</body>
+</html>
